@@ -333,12 +333,15 @@ services:
   validation_node:
     pid: host # allow debugging
     image: nitro-node-dev-testnode
-    entrypoint: /usr/local/bin/nitro-val
+    # Serve the image's legacy and current machines from one directory, so the node can validate a rollup that starts
+    # on an older root and the latest root after an upgrade. Legacy machines lack machine.v2.wavm.br, so they only
+    # validate through JIT and can't run challenges. Built on every start, so it follows the image
+    entrypoint: ["sh", "-c", "mkdir -p /tmp/machines && ln -sfn /home/user/nitro-legacy/machines/0x* /home/user/target/machines/* /tmp/machines/ && exec /usr/local/bin/nitro-val \"$$@\"", "--"]
     ports:
       - "127.0.0.1:8949:8549"
     volumes:
       - "config:/config"
-    command: --conf.file /config/validation_node_config.json
+    command: --conf.file /config/validation_node_config.json --validation.wasm.root-path /tmp/machines
 
   scripts:
     build: scripts/
@@ -450,7 +453,14 @@ services:
       - --conf.file=/config/referenceda_provider.json
 
   minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z-cpuv1
+    # MinIO deleted the minio/minio and minio/mc repositories from Docker Hub on
+    # 2026-09-11. quay.io/minio is MinIO's own namespace and still serves these
+    # releases. Their container docs referenced quay.io/minio/minio before
+    # min.io replaced every community page with the licensed AIStor product.
+    #
+    # https://github.com/minio/minio/blob/master/helm/minio/values.yaml
+    # https://web.archive.org/web/20250515164950/https://min.io/docs/minio/container/index.html
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z-cpuv1
     ports:
       - "127.0.0.1:9000:9000"
       - "127.0.0.1:9001:9001"

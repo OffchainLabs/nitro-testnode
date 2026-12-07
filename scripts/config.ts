@@ -212,8 +212,8 @@ function createDataAvailabilityConfig(argv: any, anytrust: boolean) {
 
 function applyTxFilteringConfig(config: any) {
     config.execution["transaction-filtering"] = {
+        "enable": true,
         "address-filter": {
-            "enable": true,
             "s3": {
                 "access-key": "minioadmin",
                 "secret-key": "minioadmin",
@@ -264,6 +264,11 @@ function writeConfigs(argv: any) {
         "chain": {
             "id": 412346,
             "info-files": [chainInfoFile],
+        },
+        "validation": {
+            "wasm": {
+                "allowed-wasm-module-roots": ["/home/user/nitro-legacy/machines", "/home/user/target/machines"]
+            }
         },
         "node": {
             "bold": {
@@ -337,6 +342,9 @@ function writeConfigs(argv: any) {
                 "enable": false
             },
             "forwarding-target": "null",
+            "stylus-target": {
+                "allow-offchain-activation": true
+            },
         },
         "persistent": {
             "chain": "local"
